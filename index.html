@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CalcMed Pro</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --background: #F2F2F7;
+            --card-bg: #FFFFFF;
+            --text-main: #1C1C1E;
+            --text-secondary: #8E8E93;
+            --border: #C6C6C8;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04);
+            --divider: #E5E5EA;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            padding: 20px;
+            padding-bottom: 60px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            font-size: 13px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--divider);
+            padding-bottom: 8px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            font-size: 17px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--text-main);
+            appearance: none;
+            -webkit-appearance: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.15);
+        }
+
+        input::placeholder {
+            color: #C7C7CC;
+        }
+
+        /* Results Styles */
+        .result-section {
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--divider);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+        }
+
+        .result-label {
+            color: var(--text-main);
+            font-weight: 400;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .result-value {
+            color: var(--primary);
+            font-weight: 600;
+            text-align: right;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-sub {
+            display: block;
+            font-size: 11px;
+            color: #8E8E93;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        /* Drugs Table Styles */
+        .drugs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .drugs-table th, .drugs-table td {
+            text-align: left;
+            padding: 10px 4px;
+            border-bottom: 1px solid var(--divider);
+        }
+        .drugs-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .drugs-table tr:last-child td {
+            border-bottom: none;
+        }
+        .drugs-table td strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .drugs-legend {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--divider);
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .drugs-legend div {
+            margin-bottom: 3px;
+        }
+        .drugs-legend strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* References Section */
+        .ref-group {
+            margin-bottom: 16px;
+        }
+        .ref-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .ref-list {
+            list-style: none;
+        }
+        .ref-list li {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+            padding-left: 10px;
+            position: relative;
+        }
+        .ref-list li::before {
+            content: "-";
+            position: absolute;
+            left: 0;
+            color: var(--border);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .form-group.full-mobile {
+                grid-column: span 2;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>CalcMed Pro</h1>
+
+    <!-- DADOS DE ENTRADA -->
+    <div class="card">
+        <div class="card-header">Dados do Paciente</div>
+        <div class="form-grid">
+            
+            <div class="form-group full-mobile">
+                <label for="sexo">Sexo</label>
+                <select id="sexo">
+                    <option value="m">Masculino</option>
+                    <option value="f">Feminino</option>
+                </select>
+            </div>
+            
+            <div class="form-group full-mobile">
+                <label for="cec_option">CEC?</label>
+                <select id="cec_option">
+                    <option value="nao">Não</option>
+                    <option value="sim">Sim</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="idade_anos">Idade (anos)</label>
+                <input type="number" id="idade_anos" placeholder="0" min="0" inputmode="numeric">
+            </div>
+
+            <div class="form-group">
+                <label for="idade_meses">Idade (meses)</label>
+                <input type="number" id="idade_meses" placeholder="0" min="0" max="11" inputmode="numeric">
+            </div>
+
+            <div class="form-group">
+                <label for="peso">Peso (kg)</label>
+                <input type="number" id="peso" placeholder="0.0" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label for="altura">Altura (m)</label>
+                <input type="number" id="altura" placeholder="1.75" step="0.01" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label for="hb">Hb (g/dL)</label>
+                <input type="number" id="hb" placeholder="0.0" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label for="ht">Ht (%)</label>
+                <input type="number" id="ht" placeholder="0.0" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label for="pao2">PaO₂ (mmHg)</label>
+                <input type="number" id="pao2" placeholder="0" inputmode="numeric">
+            </div>
+
+            <div class="form-group">
+                <label for="sao2">SaO₂ (%)</label>
+                <input type="number" id="sao2" placeholder="0" inputmode="numeric">
+            </div>
+
+            <div class="form-group full-mobile">
+                <label for="prime">Prime CEC (L)</label>
+                <input type="number" id="prime" placeholder="0.0" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="form-group full-mobile">
+                <label for="do2i">DO₂i Desejada</label>
+                <input type="number" id="do2i" placeholder="mL/min/m²" inputmode="numeric">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SEÇÃO 1: PESOS -->
+    <div id="sec-pesos" class="card result-section">
+        <div class="card-header">Resultados – Pesos</div>
+        <div id="list-pesos"></div>
+    </div>
+
+    <!-- SEÇÃO 1.1: DROGAS ADULTO (SOMENTE SE >= 14 ANOS) -->
+    <div id="sec-drugs-adult" class="card result-section">
+        <div class="card-header">Drogas Anestésicas (Adulto)</div>
+        <table class="drugs-table">
+            <thead>
+                <tr>
+                    <th style="width: 55%">Droga / Contexto</th>
+                    <th>Peso Recomendado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Propofol – indução (bolus)</td><td><strong>LBM</strong> / Peso corrigido</td></tr>
+                <tr><td>Propofol – manutenção (TCI)</td><td><strong>LBM</strong> ou Peso predito</td></tr>
+                <tr><td>Fentanil</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Remifentanil (bolus/contínuo)</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Alfentanil / Sufentanil</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Escetamina / Cetamina</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Dexmedetomidina</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Etomidato</td><td><strong>LBM</strong> / Peso corrigido</td></tr>
+                <tr><td>Sulfato de Magnésio</td><td><strong>Peso real</strong></td></tr>
+                <tr><td>Lidocaína IV (bolus/infusão)</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Metadona / Morfina</td><td><strong>LBM</strong></td></tr>
+                <tr><td>Rocurônio</td><td><strong>IBW</strong> ou Peso corrigido</td></tr>
+                <tr><td>Succinilcolina</td><td><strong>Peso real</strong></td></tr>
+                <tr><td>Cisatracúrio</td><td><strong>IBW</strong></td></tr>
+                <tr><td>Sugamadex</td><td><strong>Peso real</strong></td></tr>
+            </tbody>
+        </table>
+        <div class="drugs-legend">
+            <div><strong>Peso real (TBW)</strong>: peso corporal total medido</div>
+            <div><strong>IBW (Ideal Body Weight)</strong>: peso ideal calculado (Devine)</div>
+            <div><strong>LBM (Lean Body Mass)</strong>: massa magra (Janmahasatian)</div>
+            <div><strong>Peso corrigido (ABW)</strong>: IBW + 0,4 × (Peso real – IBW)</div>
+            <div><strong>Peso predito (PBW)</strong>: peso para ventilação (ARDSNet)</div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 2: PEDIATRIA -->
+    <div id="sec-pediatria" class="card result-section">
+        <div class="card-header">Resultados – Pediatria</div>
+        <div id="list-pediatria"></div>
+    </div>
+
+    <!-- SEÇÃO 3: DO2i CEC -->
+    <div id="sec-cec" class="card result-section">
+        <div class="card-header">Resultados – DO₂i CEC</div>
+        <div id="list-cec"></div>
+    </div>
+
+    <!-- REFERÊNCIAS -->
+    <div class="card">
+        <div class="card-header">Referências</div>
+        
+        <div class="ref-group">
+            <div class="ref-title">Pesos (IMC, SC, PI, PP, PC, LBM), sinais vitais, VM:</div>
+            <ul class="ref-list">
+                <li>Miller’s Anesthesia, 10ª ed. (2025)</li>
+                <li>Barash, Cullen & Stoelting’s Clinical Anesthesia, 9ª ed. (2023)</li>
+            </ul>
+        </div>
+
+        <div class="ref-group">
+            <div class="ref-title">Fórmulas pediátricas e dispositivos (TET, LMA, Guedel, máscara facial):</div>
+            <ul class="ref-list">
+                <li>A Practice of Anesthesia for Infants and Children, 7ª ed. (2025)</li>
+                <li>Morgan & Mikhail’s Clinical Anesthesiology, 7ª ed.</li>
+            </ul>
+        </div>
+
+        <div class="ref-group">
+            <div class="ref-title">Doses pediátricas (cefazolina, dipirona, dexametasona, cetorolaco, ondansetrona, morfina, nalbufina, cetamina, dexmedetomidina, clonidina, fentanil, propofol, rocurônio):</div>
+            <ul class="ref-list">
+                <li>Miller’s Anesthesia, 10ª ed. (2025)</li>
+                <li>A Practice of Anesthesia for Infants and Children, 7ª ed. (2025)</li>
+                <li>Barash, Clinical Anesthesia, 9ª ed. (2023)</li>
+                <li>Diretrizes e revisões recentes em analgesia e sedação pediátrica</li>
+            </ul>
+        </div>
+
+        <div class="ref-group">
+            <div class="ref-title">DO₂i, CaO₂, fluxo de CEC, Hb prevista:</div>
+            <ul class="ref-list">
+                <li>Kaplan’s Cardiac Anesthesia, 8ª ed. (2023)</li>
+                <li>Ranucci M. et al., Goal-Directed Perfusion, J Thorac Cardiovasc Surg (2018)</li>
+                <li>Miller’s Anesthesia, 10ª ed. (2025)</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* =========================================
+       CONSTANTS & DATA
+       ========================================= */
+    const DEVICES = {
+        tubesUncuffed: [2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0],
+        tubesCuffed: [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0],
+        lma: [
+            { maxKg: 5, size: '1' },
+            { maxKg: 10, size: '1.5' },
+            { maxKg: 20, size: '2' },
+            { maxKg: 30, size: '2.5' },
+            { maxKg: 50, size: '3' },
+            { maxKg: 999, size: '4' }
+        ],
+        mask: [
+            { maxKg: 10, size: '1' },
+            { maxKg: 20, size: '2' },
+            { maxKg: 50, size: '3' },
+            { maxKg: 999, size: '4' }
+        ]
+    };
+
+    /* =========================================
+       UTILS
+       ========================================= */
+    const getVal = (id) => {
+        const val = document.getElementById(id).value;
+        return val === '' ? null : parseFloat(val);
+    };
+
+    const getStr = (id) => document.getElementById(id).value;
+
+    const findClosest = (val, arr) => {
+        return arr.reduce((prev, curr) => {
+            return (Math.abs(curr - val) < Math.abs(prev - val) ? curr : prev);
+        });
+    };
+
+    /* =========================================
+       MAIN LOGIC
+       ========================================= */
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => input.addEventListener('input', runCalculations));
+
+    function runCalculations() {
+        const d = {
+            sex: getStr('sexo'),
+            cecOption: getStr('cec_option'),
+            ageY: getVal('idade_anos'),
+            ageM: getVal('idade_meses'),
+            w: getVal('peso'),
+            h: getVal('altura'),
+            hb: getVal('hb'),
+            ht: getVal('ht'),
+            pao2: getVal('pao2'),
+            sao2: getVal('sao2'),
+            prime: getVal('prime'),
+            do2i: getVal('do2i')
+        };
+
+        // Normalize Total Age in Years
+        d.totalAge = null;
+        if (d.ageY !== null) {
+            d.totalAge = d.ageY + ((d.ageM || 0) / 12);
+        }
+
+        // Definir se é pediatria (<14 anos) ou adulto (>=14)
+        let isPed = false;
+        let isAdult = false;
+
+        if (d.totalAge !== null) {
+            if (d.totalAge < 14) isPed = true;
+            else isAdult = true;
+        } else {
+            // Sem idade: não é pediatria, mas pode calcular pesos gerais
+            // isAdult permanece false para evitar exibição indevida da tabela de drogas
+            isAdult = false; 
+        }
+
+        // --- 1. PESOS ---
+        // Calcula PI/PP/PC apenas se isAdult for true (idade >= 14)
+        const pesosRes = calcPesos(d, isAdult);
+        renderSection('sec-pesos', 'list-pesos', pesosRes);
+
+        // --- 1.1 DROGAS ADULTO ---
+        const secDrugs = document.getElementById('sec-drugs-adult');
+        if (isAdult) {
+            secDrugs.classList.add('active');
+        } else {
+            secDrugs.classList.remove('active');
+        }
+
+        // --- 2. PEDIATRIA ---
+        // Somente se isPed == true (idade < 14)
+        const pedRes = isPed ? calcPediatria(d) : [];
+        renderSection('sec-pediatria', 'list-pediatria', pedRes);
+
+        // --- 3. DO2i CEC ---
+        // Só se CEC == 'sim' e houver dados suficientes.
+        const bsa = pesosRes.find(r => r.id === 'bsa')?.rawValue || null;
+        let cecRes = [];
+        if (d.cecOption === 'sim') {
+            cecRes = calcCec(d, bsa);
+        }
+        renderSection('sec-cec', 'list-cec', cecRes);
+    }
+
+    /* =========================================
+       CALC FUNCTIONS
+       ========================================= */
+    function calcPesos(d, isAdult) {
+        const list = [];
+        // Se falta peso ou altura, não calcula nada de pesos
+        if (!d.w || !d.h) return [];
+
+        const h_cm = d.h * 100;
+        const imc = d.w / (d.h * d.h);
+
+        // 1. IMC (Geral)
+        list.push({ 
+            label: 'IMC', 
+            value: imc.toFixed(1) + ' kg/m²', 
+            sub: 'IMC = peso(kg) / altura(m)²' 
+        });
+
+        // 2. SC DuBois (Geral)
+        const bsa = 0.007184 * Math.pow(h_cm, 0.725) * Math.pow(d.w, 0.425);
+        list.push({ 
+            label: 'Superfície Corporal', 
+            value: bsa.toFixed(2) + ' m²', 
+            sub: 'SC = 0,007184×altura(cm)^0,725×peso(kg)^0,425',
+            id: 'bsa', 
+            rawValue: bsa 
+        });
+
+        // 3. LBM Janmahasatian (Geral)
+        let lbm;
+        if (d.sex === 'm') {
+            lbm = (9270 * d.w) / (6680 + 216 * imc);
+        } else {
+            lbm = (9270 * d.w) / (8780 + 244 * imc);
+        }
+        list.push({ 
+            label: 'Massa Magra (LBM)', 
+            value: lbm.toFixed(1) + ' kg',
+            sub: 'LBM masc = (9270×peso)/(6680+216×IMC); LBM fem = (9270×peso)/(8780+244×IMC)'
+        });
+
+        // 4. PESOS ADULTOS (Somente se >= 14 anos)
+        if (isAdult) {
+            const base = d.sex === 'm' ? 50 : 45.5;
+            
+            // Peso Ideal (Devine)
+            const pi = base + 0.9 * (h_cm - 152);
+            list.push({ 
+                label: 'Peso Ideal (Devine)', 
+                value: pi.toFixed(1) + ' kg',
+                sub: 'PI masc = 50 + 0,9×(altura_cm–152); PI fem = 45,5 + 0,9×(altura_cm–152)'
+            });
+
+            // Peso Predito (ARDSNet)
+            const pp = base + 0.91 * (h_cm - 152.4);
+            list.push({ 
+                label: 'Peso Predito (ARDSNet)', 
+                value: pp.toFixed(1) + ' kg',
+                sub: 'PP masc = 50 + 0,91×(altura_cm–152,4); PP fem = 45,5 + 0,91×(altura_cm–152,4)'
+            });
+
+            // Peso Corrigido
+            const pc = pi + 0.4 * (d.w - pi);
+            list.push({ 
+                label: 'Peso Corrigido', 
+                value: pc.toFixed(1) + ' kg',
+                sub: 'PC = PI + 0,4×(peso–PI)'
+            });
+        }
+
+        return list;
+    }
+
+    function calcPediatria(d) {
+        // Garantido que d.totalAge < 14
+        const list = [];
+        const age = d.totalAge;
+
+        // --- Sinais Vitais ---
+        
+        // FC
+        let fc = '';
+        if (age <= 0.25) fc = '85–205'; // 3m
+        else if (age <= 2) fc = '100–190';
+        else if (age <= 10) fc = '60–140';
+        else fc = '60–100'; // >10 (up to 13)
+        list.push({ 
+            label: 'Frequência Cardíaca', 
+            value: fc + ' bpm', 
+            sub: 'Faixa FC: RN–3m 85–205; 3m–2a 100–190; 2–10a 60–140; >10a 60–100 bpm' 
+        });
+
+        // Pressão Arterial
+        let txtPA = '';
+        if (age < 1/12) {
+            // RN
+            txtPA = 'PAS ≈ 60–90 / PAD ≈ 30–60';
+        } else if (age <= 1) {
+            // 1 ano
+            txtPA = 'PAS ≈ 80–100 / PAD ≈ 40–60';
+        } else {
+            // > 1 ano
+            const pas = 90 + (2 * age);
+            const pad = 0.66 * pas;
+            const pam = pad + (pas - pad) / 3;
+            txtPA = `PAS ≈ ${pas.toFixed(0)} / PAD ≈ ${pad.toFixed(0)} (PAM ${pam.toFixed(0)})`;
+        }
+        list.push({ 
+            label: 'Pressão Arterial Estimada', 
+            value: txtPA + ' mmHg', 
+            sub: 'PA aprox: PAS ≈ 90+2×idade; PAD ≈ 0,66×PAS; PAM ≈ PAD+(PAS–PAD)/3' 
+        });
+
+        // FR
+        let fr = '';
+        if (age < 1/12) fr = '30–60';
+        else if (age < 1) fr = '30–53';
+        else if (age <= 2) fr = '22–37';
+        else if (age <= 5) fr = '20–28';
+        else if (age <= 12) fr = '18–25';
+        else fr = '12–20';
+        list.push({ 
+            label: 'Frequência Respiratória', 
+            value: fr + ' irpm', 
+            sub: 'Faixa FR: RN 30–60; <1a 30–53; 1–2a 22–37; 3–5a 20–28; 6–12a 18–25; >12a 12–20 irpm' 
+        });
+
+        // --- Ventilação ---
+        if (d.w) {
+            const vtMin = (d.w * 6).toFixed(0);
+            const vtMax = (d.w * 8).toFixed(0);
+            list.push({ 
+                label: 'Volume Corrente', 
+                value: `${vtMin} – ${vtMax} mL`,
+                sub: 'VT = 6–8 mL/kg'
+            });
+        }
+
+        // --- Dispositivos ---
+        
+        // Tubo Sem Cuff
+        let tubeUncuffCalc = (age / 4) + 4;
+        let tubeUncuff = findClosest(tubeUncuffCalc, DEVICES.tubesUncuffed);
+        list.push({ 
+            label: 'Tubo sem cuff', 
+            value: '#' + tubeUncuff.toFixed(1),
+            sub: 'TET sem cuff ≈ (idade/4)+4, arredondado para tamanho comercial'
+        });
+
+        // Tubo Com Cuff
+        let tubeCuffCalc = (age / 4) + 3.5;
+        let tubeCuff = findClosest(tubeCuffCalc, DEVICES.tubesCuffed);
+        list.push({ 
+            label: 'Tubo com cuff', 
+            value: '#' + tubeCuff.toFixed(1),
+            sub: 'TET com cuff ≈ (idade/4)+3,5, arredondado para tamanho comercial'
+        });
+
+        // LMA
+        if (d.w) {
+            const lmaObj = DEVICES.lma.find(x => d.w < x.maxKg) || DEVICES.lma[DEVICES.lma.length - 1];
+            list.push({ 
+                label: 'Máscara Laríngea', 
+                value: '#' + lmaObj.size,
+                sub: 'LMA: <5kg #1; 5–10kg #1,5; 10–20kg #2; 20–30kg #2,5; 30–50kg #3; >50kg #4'
+            });
+        }
+
+        // Guedel
+        if (d.w) {
+            const cm = d.w / 10;
+            let gSize = '';
+            
+            if (cm < 4.0) gSize = '000';
+            else if (cm < 4.5) gSize = '00';
+            else if (cm < 5.0) gSize = '0';
+            else if (cm < 5.5) gSize = '1';
+            else if (cm < 6.5) gSize = '2';
+            else if (cm < 7.5) gSize = '3';
+            else if (cm < 8.5) gSize = '4';
+            else gSize = '5';
+            
+            list.push({ 
+                label: 'Guedel', 
+                value: `Tam ${gSize}`,
+                sub: 'Guedel: comprimento ≈ peso/10 (cm), mapeado para tamanho 000–5 por faixas de comprimento'
+            });
+        }
+
+        // Máscara Facial
+        if (d.w) {
+            const maskObj = DEVICES.mask.find(x => d.w < x.maxKg) || DEVICES.mask[DEVICES.mask.length - 1];
+            list.push({ 
+                label: 'Máscara Facial', 
+                value: 'Tam ' + maskObj.size,
+                sub: 'Máscara facial: <10kg #1; 10–20kg #2; 20–50kg #3; >50kg #4'
+            });
+        }
+
+        // --- Medicações ---
+        if (d.w) {
+            // Antibiótico
+            list.push({ 
+                label: 'Kefazol (Cefazolina)', 
+                value: (d.w * 30).toFixed(0) + ' mg',
+                sub: 'Dose: 30 mg/kg'
+            });
+
+            // Analgesia / Antiemético / AINES
+            list.push({ 
+                label: 'Dipirona (Metamizol)', 
+                value: `${(d.w * 30).toFixed(0)} – ${(d.w * 50).toFixed(0)} mg`,
+                sub: 'Dose: 30–50 mg/kg (respeitar dose máxima diária conforme protocolo local; contraindicado <3 meses ou <5 kg)'
+            });
+            
+            list.push({ 
+                label: 'Dexametasona', 
+                value: (d.w * 0.15).toFixed(2) + ' mg',
+                sub: 'Dose: 0,15 mg/kg'
+            });
+            
+            let ketorolaco = d.w * 0.5;
+            if (ketorolaco > 30) ketorolaco = 30;
+            list.push({ 
+                label: 'Toradol (Cetorolaco)', 
+                value: ketorolaco.toFixed(1) + ' mg',
+                sub: 'Dose: 0,5 mg/kg (máx 30 mg; evitar em <2 anos ou insuficiência renal)'
+            });
+
+            let ondansetrona = d.w * 0.15;
+            if (ondansetrona > 4) ondansetrona = 4;
+            list.push({ 
+                label: 'Ondansetrona', 
+                value: ondansetrona.toFixed(1) + ' mg',
+                sub: 'Dose: 0,15 mg/kg (máx 4 mg)'
+            });
+
+            // Opioides / Analgesia
+            let nubainMin = d.w * 0.1;
+            let nubainMax = d.w * 0.2;
+            if (nubainMin > 20) nubainMin = 20;
+            if (nubainMax > 20) nubainMax = 20;
+            
+            list.push({ 
+                label: 'Nubain (Nalbufina)', 
+                value: `${nubainMin.toFixed(1)} – ${nubainMax.toFixed(1)} mg`,
+                sub: 'Dose: 0,1–0,2 mg/kg IV (máx 20 mg por dose; não recomendado <1 ano por falta de dados)'
+            });
+
+            list.push({ 
+                label: 'Morfina', 
+                value: `${(d.w * 0.05).toFixed(2)} – ${(d.w * 0.1).toFixed(1)} mg`,
+                sub: 'Dose: 0,05–0,1 mg/kg IV; atenção a depressão respiratória, especialmente em neonatos e lactentes pequenos'
+            });
+
+            // Ketamina
+            list.push({ 
+                label: 'Ketamina (Analgesia)', 
+                value: `${(d.w * 0.1).toFixed(1)} – ${(d.w * 0.3).toFixed(1)} mg`,
+                sub: 'Dose: 0,1–0,3 mg/kg IV em bolus lento para analgesia; evitar em recém-nascidos e em hipertensão intracraniana não controlada'
+            });
+
+            list.push({ 
+                label: 'Ketamina (Indução)', 
+                value: `${(d.w * 1).toFixed(0)} – ${(d.w * 2).toFixed(0)} mg`,
+                sub: 'Dose: 1–2 mg/kg IV para indução; ajustar em pacientes hemodinamicamente instáveis ou com risco de aumento de PIC'
+            });
+
+            // Adjuvantes / Sedação
+            list.push({ 
+                label: 'Dexmedetomidina (Precedex)', 
+                value: `${(d.w * 0.5).toFixed(1)} – ${(d.w * 1).toFixed(1)} mcg`,
+                sub: 'Dose: 0,5–1 mcg/kg IV em 10 min; uso em <2 anos é off-label e com evidência limitada; monitorar bradicardia e hipotensão'
+            });
+
+            list.push({ 
+                label: 'Clonidina', 
+                value: `${(d.w * 1).toFixed(0)} – ${(d.w * 2).toFixed(0)} mcg`,
+                sub: 'Dose: 1–2 mcg/kg; cuidado com hipotensão e bradicardia; uso em neonatos deve seguir protocolo específico'
+            });
+
+            // Indução
+            list.push({ 
+                label: 'Fentanil', 
+                value: `${(d.w * 1).toFixed(0)} – ${(d.w * 3).toFixed(0)} mcg`,
+                sub: 'Dose: 1–3 mcg/kg IV; usar doses menores em neonatos (risco de rigidez torácica e depressão respiratória)'
+            });
+
+            list.push({ 
+                label: 'Propofol', 
+                value: `${(d.w * 2).toFixed(0)} – ${(d.w * 3).toFixed(0)} mg`,
+                sub: 'Dose: 2–3 mg/kg IV para indução; evitar uso prolongado em <3 anos e ajustar em neonatos/lactentes'
+            });
+
+            list.push({ 
+                label: 'Rocurônio', 
+                value: `${(d.w * 0.6).toFixed(1)} – ${(d.w * 1.2).toFixed(1)} mg`,
+                sub: 'Dose: 0,6–1,2 mg/kg IV para intubação; usar valores mais altos em sequência rápida, com duração de bloqueio mais prolongada'
+            });
+        }
+
+        return list;
+    }
+
+    function calcCec(d, bsa) {
+        const list = [];
+
+        // 1. CaO2
+        let cao2 = null;
+        if (d.hb && d.sao2 && d.pao2) {
+            cao2 = (1.34 * d.hb * (d.sao2 / 100)) + (0.0031 * d.pao2);
+            list.push({ 
+                label: 'Conteúdo Arterial de O₂', 
+                value: cao2.toFixed(2) + ' mL/dL',
+                sub: 'CaO₂ = 1,34×Hb×SaO₂ + 0,0031×PaO₂',
+                rawValue: cao2 
+            });
+        }
+
+        // 2. Fluxo Indexado
+        let flowIndex = null;
+        if (d.do2i && cao2) {
+            flowIndex = d.do2i / (cao2 * 10);
+            list.push({ 
+                label: 'Fluxo Indexado Mín.', 
+                value: flowIndex.toFixed(2) + ' L/min/m²',
+                sub: 'Fluxo indexado = DO₂i / (CaO₂×10)'
+            });
+        }
+
+        // 3. Fluxo Total
+        if (flowIndex && bsa) {
+            const flowTotal = flowIndex * bsa;
+            list.push({ 
+                label: 'Fluxo Total Calculado', 
+                value: flowTotal.toFixed(2) + ' L/min',
+                sub: 'Fluxo total = fluxo indexado × SC'
+            });
+        }
+
+        // 4. Hb Prevista
+        if (d.hb && d.w && d.prime !== null) {
+            const vsFactor = d.sex === 'm' ? 75 : 65;
+            const vs = d.w * vsFactor; // mL
+            const primeMl = d.prime * 1000;
+            const hbPrev = (d.hb * vs) / (vs + primeMl);
+            list.push({ 
+                label: 'Hb Prevista na CEC', 
+                value: hbPrev.toFixed(1) + ' g/dL',
+                sub: 'Hb_CEC = (Hb×VS)/(VS+prime_mL); VS=75×peso(masc) ou 65×peso(fem)'
+            });
+        }
+
+        return list;
+    }
+
+    /* =========================================
+       RENDER
+       ========================================= */
+    function renderSection(secId, listId, items) {
+        const sec = document.getElementById(secId);
+        const list = document.getElementById(listId);
+        
+        if (!items || items.length === 0) {
+            sec.classList.remove('active');
+            list.innerHTML = '';
+            return;
+        }
+
+        sec.classList.add('active');
+        list.innerHTML = items.map(item => `
+            <div class="result-item">
+                <div class="result-main">
+                    <span class="result-label">${item.label}</span>
+                    <span class="result-value">${item.value}</span>
+                </div>
+                <span class="result-sub">${item.sub}</span>
+            </div>
+        `).join('');
+    }
+
+    // Init on load
+    runCalculations();
+
+</script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
